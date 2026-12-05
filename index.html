@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DawaCheck · Batch lookup</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f0e7fb;color:#361b42;font:17px/1.5 system-ui}main{max-width:660px;margin:5vh auto;padding:34px;background:#fffaf6;border:2px solid;border-radius:24px;box-shadow:5px 6px #ccb3dd}h1{font:italic bold 46px Georgia;margin:.2em 0}label{display:block;margin-top:14px;font-weight:650}input,button{font:inherit;padding:10px 14px;border-radius:10px;width:100%;border:1px solid #735b79}button{margin-top:20px;background:#44214f;color:white;cursor:pointer}output{display:block;margin-top:18px;font-weight:bold}a{color:#582668}
+</style><main><small>TEAM CONSAI · OFFLINE DEMONSTRATION</small><h1>DawaCheck</h1><p>Confirm the details on the pack. This example checks two records from the June 2025 central laboratory bulletin.</p><form><label>Product<input required id="product" value="Dexacos"></label><label>Manufacturer<input required id="maker" value="Paksons Pharmaceuticals Private Limited"></label><label>Batch<input required id="batch" value="P24L220"></label><button>Check this batch</button></form><output aria-live="polite"></output><p><a href="https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadAlertsFiles/CDSCO%20NSQ%20june25.pdf">Read the original CDSCO notice</a></p><small>A missing listing in this historical sample cannot establish safety.</small></main><script>
+const records=[
+ {product:'Dexacos',maker:'Paksons Pharmaceuticals Private Limited',batch:'P24L220',row:2},
+ {product:'Methylcobalamin Injection',maker:'Arion Healthcare',batch:'S4H046',row:3}
+];
+const clean=value=>value.trim().toUpperCase().replace(/\s+/g,' ');
+function lookup(product,maker,batch){
+ const matches=records.filter(record=>clean(record.batch)===clean(batch));
+ const exact=matches.find(record=>clean(record.product)===clean(product)&&clean(record.maker)===clean(maker));
+ if(exact)return 'Listed in row '+exact.row+' of the June 2025 CDSCO bulletin.';
+ if(matches.length)return 'Needs review. The batch code occurs in the sample. Check the product and manufacturer against the notice.';
+ return 'No listing in this two-record June 2025 sample.';
+}
+document.querySelector('form').onsubmit=event=>{
+ event.preventDefault();
+ document.querySelector('output').textContent=lookup(...['product','maker','batch'].map(id=>document.getElementById(id).value));
+};
+</script></html>
